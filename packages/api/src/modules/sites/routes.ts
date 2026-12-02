@@ -202,6 +202,24 @@ sitesRouter.post("/:id/connect", async (req, res, next) => {
   }
 });
 
+sitesRouter.get("/:id/pages", async (req, res, next) => {
+  try {
+    const { rows } = await withTenant(
+      { workspaceId: req.auth!.workspaceId, userId: req.auth!.userId },
+      (client) =>
+        client.query(
+          `SELECT id, title, slug, state, created_at
+           FROM pages WHERE site_id = $1
+           ORDER BY created_at DESC`,
+          [req.params.id]
+        )
+    );
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
 sitesRouter.delete("/:id", async (req, res, next) => {
   try {
     if (!["owner", "admin"].includes(req.auth!.role)) {

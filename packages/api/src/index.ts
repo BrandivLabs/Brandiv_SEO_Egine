@@ -5,6 +5,7 @@ import { errorHandler } from "./middleware/errors.js";
 import { authRouter } from "./modules/auth/routes.js";
 import { clientsRouter } from "./modules/clients/routes.js";
 import { sitesRouter } from "./modules/sites/routes.js";
+import { pagesRouter } from "./modules/pages/routes.js";
 
 const app = express();
 app.use(express.json());
@@ -21,6 +22,7 @@ app.get("/health", async (_req, res) => {
 app.use("/auth", authRouter);
 app.use("/clients", clientsRouter);
 app.use("/sites", sitesRouter);
+app.use("/pages", pagesRouter);
 
 app.use(errorHandler);
 
