@@ -20,6 +20,7 @@ export type PageState =
   | "researched"
   | "drafted"
   | "gate_fix"
+  | "blocked"
   | "awaiting_approval"
   | "scheduled"
   | "published"
@@ -66,6 +67,7 @@ export interface Site {
   connector_kind: ConnectorKind;
   preset: string | null;
   ymyl: boolean;
+  rule_set_id: string | null;
   rule_set_version: string;
   cadence_cap: number | null;
   autonomy_state: AutonomyState;
@@ -94,9 +96,11 @@ export interface Task {
   created_at: string;
 }
 
-// --- SEO checker contract (deterministic, runs in code — no LLM) ---
+// --- SEO checker contract (deterministic gate runs in code — no LLM) ---
 
-export type CheckStatus = "PASS" | "FIX" | "CONDITIONAL";
+export type CheckStatus = "PASS" | "FIX" | "CONDITIONAL" | "NOT_ASSESSED";
+
+export type CheckOrigin = "deterministic" | "judgment" | "writer-self";
 
 export interface CheckItem {
   area: string;
@@ -105,12 +109,29 @@ export interface CheckItem {
   detail: string;
   /** rule id from the markdown library, e.g. "on-page-deterministic" */
   source: string;
+  origin: CheckOrigin;
+  critical: boolean;
 }
 
 export interface SeoCheckResult {
-  outcome: CheckStatus; // worst status across items; FIX blocks publish
-  score: number; // 0-100, informational
+  outcome: CheckStatus;
+  score: number;
   items: CheckItem[];
+  rule_set_id: string;
   rule_set_version: string;
   checked_at: string;
+}
+
+// --- Rule sets ---
+
+export type RuleSetStatus = "draft" | "canary" | "active" | "retired";
+
+export interface RuleSet {
+  id: string;
+  workspace_id: string;
+  version: string;
+  approved_by: string | null;
+  diff: string | null;
+  status: RuleSetStatus;
+  created_at: string;
 }
