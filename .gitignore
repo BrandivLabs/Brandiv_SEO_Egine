@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.local
+*.log
+coverage/
+.DS_Store
+.vite/
+.turbo/
+*.tsbuildinfo
+pgdata/

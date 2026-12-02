@@ -1,0 +1,26 @@
+{
+  "name": "brandiv-seo-engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Brandiv SEO Engine — CRM + hosted MCP server that connects the team's Claude to WordPress, Google data and the Brandiv SEO rules.",
+  "workspaces": [
+    "packages/shared",
+    "packages/db",
+    "packages/api",
+    "packages/mcp",
+    "packages/web"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run migrate -w @brandiv/db",
+    "db:seed": "npm run seed -w @brandiv/db",
+    "db:test": "npm run test -w @brandiv/db",
+    "api:dev": "npm run dev -w @brandiv/api",
+    "mcp:dev": "npm run dev -w @brandiv/mcp",
+    "web:dev": "npm run dev -w @brandiv/web",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
