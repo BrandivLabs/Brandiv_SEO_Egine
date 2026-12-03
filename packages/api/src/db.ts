@@ -15,8 +15,8 @@ export async function withTenant<T>(
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SET LOCAL app.workspace_id = $1", [ctx.workspaceId]);
-    await client.query("SET LOCAL app.user_id = $1", [ctx.userId]);
+    await client.query("SELECT set_config('app.workspace_id', $1, true)", [ctx.workspaceId]);
+    await client.query("SELECT set_config('app.user_id', $1, true)", [ctx.userId]);
     const result = await fn(client);
     await client.query("COMMIT");
     return result;
