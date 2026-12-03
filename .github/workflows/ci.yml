@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: brandiv
+          POSTGRES_PASSWORD: brandiv
+          POSTGRES_DB: brandiv_seo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U brandiv"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://brandiv:brandiv@localhost:5432/brandiv_seo
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check shared
+        run: npx tsc -p packages/shared/tsconfig.json
+
+      - name: Type-check API
+        run: npx tsc -p packages/api/tsconfig.json --noEmit
+
+      - name: Type-check MCP
+        run: npx tsc -p packages/mcp/tsconfig.json --noEmit
+
+      - name: Type-check web
+        run: npx tsc -p packages/web/tsconfig.json --noEmit
+
+      - name: Run migrations
+        run: npm run db:migrate
+
+      - name: Create API role
+        run: |
+          PGPASSWORD=brandiv psql -h localhost -U brandiv -d brandiv_seo -c "
+            DO \$\$ BEGIN
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'brandiv_api') THEN
+                CREATE ROLE brandiv_api LOGIN PASSWORD 'brandiv_api';
+              END IF;
+            END \$\$;
+            GRANT CONNECT ON DATABASE brandiv_seo TO brandiv_api;
+            GRANT USAGE ON SCHEMA public TO brandiv_api;
+            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO brandiv_api;
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO brandiv_api;
+            GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO brandiv_api;
+          "
+
+      - name: Seed dev data
+        run: npm run db:seed
+
+      - name: Cross-tenant isolation test
+        run: npm run db:test

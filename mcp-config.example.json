@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "brandiv-seo-engine": {
+      "command": "node",
+      "args": [
+        "--loader",
+        "ts-node/esm",
+        "packages/mcp/src/index.ts"
+      ],
+      "cwd": "d:\\abdullah\\Brandiv-SEO-Engine\\Brandiv_SEO_Egine",
+      "env": {
+        "DATABASE_URL": "postgres://brandiv_api:brandiv_api@localhost:5432/brandiv_seo",
+        "WORKSPACE_ID": "a0000000-0000-0000-0000-000000000001",
+        "USER_ID": "b0000000-0000-0000-0000-000000000001",
+        "SECRETS_ENCRYPTION_KEY": "dev-only-key-change-me",
+        "RULES_DIR": "d:\\abdullah\\Brandiv-SEO-Engine\\Brandiv_SEO_Egine\\rules"
+      }
+    }
+  }
+}

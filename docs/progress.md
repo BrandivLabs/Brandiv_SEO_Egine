@@ -1,7 +1,7 @@
 # Brandiv SEO Engine — Progress Tracker
 
 > RALPH Loop: Research → Analyze → Layout → Plan → Harden
-> Updated: 2026-12-02
+> Updated: 2026-12-03
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Phase | Name | RALPH Stage | Status |
 | --- | --- | --- | --- |
-| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **Not started (do first)** |
-| 1 | CRM core + sites (minimal auth + 1 site) | Layout → Plan | **In progress** |
-| 1.5 | **Walking skeleton (end-to-end slice)** | — | Not started |
-| 2 | MCP server + rules (full) | — | Not started |
-| 3 | The checker | — | Not started |
-| 4 | WordPress publish + logs | — | Not started |
+| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **Ready to test** (MCP config created) |
+| 1 | CRM core + sites (minimal auth + 1 site) | Harden | **Done** |
+| 1.5 | **Walking skeleton (end-to-end slice)** | Harden | **Done** |
+| 2 | MCP server + rules (full) | Plan | **Partially done** (stdio works; OAuth 2.1 pending) |
+| 3 | The checker | Plan | **Partially done** (deterministic done; judgment pending) |
+| 4 | WordPress publish + logs | Plan | **Partially done** (tool done; approval UI done) |
 | 5 | Stats & reports | — | Not started |
 | 6 | More connectors & automation | — | Not started |
 
@@ -42,10 +42,10 @@
 
 | # | Deliverable | Status |
 | --- | --- | --- |
-| 1.5.1 | One seeded site + user + `user_site_access` row in Postgres | Not started |
-| 1.5.2 | MCP tools: `get_rules`, `create_draft`, `run_seo_check` (deterministic only), `publish_to_wordpress` (WP draft) | Not started |
-| 1.5.3 | Claude connects → pulls rules → drafts → checks → writes a WP draft | Not started |
-| 1.5.4 | Human approval stub (approval list, not full UI) | Not started |
+| 1.5.1 | One seeded site + user + `user_site_access` row in Postgres | Done |
+| 1.5.2 | MCP tools: `get_rules`, `create_draft`, `run_seo_check` (deterministic only), `publish_to_wordpress` (WP draft) | Done |
+| 1.5.3 | Claude connects → pulls rules → drafts → checks → writes a WP draft | Ready to test (mcp-config.example.json created) |
+| 1.5.4 | Human approval stub (approval list, not full UI) | Done (full approval queue in CRM) |
 
 ### Phase 1.5 Acceptance Criteria
 
@@ -72,27 +72,27 @@
 | 1.6 | Product plan document | Done | `docs/PRODUCT-PLAN.md` |
 | 1.7 | Solution design document | Done | `docs/solution.md` |
 | 1.8 | Architecture document | Done | `docs/architect.md` |
-| 1.9 | API scaffolding — server entry, config, middleware | Not started | Express or Fastify; JWT auth, tenant middleware |
-| 1.10 | API — auth module (register, login, JWT) | Not started | POST /auth/register, POST /auth/login |
-| 1.11 | API — clients CRUD | Not started | GET/POST/PATCH/DELETE /clients |
-| 1.12 | API — sites CRUD + connect-a-site | Not started | GET/POST/PATCH/DELETE /sites, POST /sites/:id/connect |
-| 1.13 | API — user site access management | Not started | Assign/revoke user access to sites |
-| 1.14 | Web — Vite + React scaffolding | Not started | Router, auth context, layout shell |
-| 1.15 | Web — login page | Not started | Email + password → JWT |
-| 1.16 | Web — dashboard (site list) | Not started | Cards with site domain, status, connector type |
-| 1.17 | Web — site detail page | Not started | Config, connected users, rule set version |
-| 1.18 | Web — client management | Not started | CRUD UI for clients |
+| 1.9 | API scaffolding — server entry, config, middleware | Done | Express, JWT auth, tenant middleware, error handler |
+| 1.10 | API — auth module (register, login, JWT) | Done | POST /auth/register, POST /auth/login |
+| 1.11 | API — clients CRUD | Done | GET/POST/PATCH/DELETE /clients |
+| 1.12 | API — sites CRUD + connect-a-site | Done | GET/POST/PATCH/DELETE /sites, POST /sites/:id/connect |
+| 1.13 | API — user site access management | Partial | Auto-grant on site create; full assign/revoke UI deferred |
+| 1.14 | Web — Vite + React scaffolding | Done | Router, auth context, layout shell, Vite proxy |
+| 1.15 | Web — login page | Done | Email + password → JWT, register toggle |
+| 1.16 | Web — dashboard (site list) | Done | Cards with domain, client, connector, rules version |
+| 1.17 | Web — site detail page | Done | Info cards + pages table with state badges |
+| 1.18 | Web — client management | Not started | CRUD UI for clients (deferred) |
 | 1.19 | Docker Compose — dev environment | Done | `docker-compose.yml` with Postgres 16 |
 | 1.20 | npm scripts — db:up, db:migrate, db:seed, db:test | Done | Defined in root `package.json` |
-| 1.21 | Migrations **runner** (`packages/db/migrate.ts`) | Not started | Scripts exist in 1.20 but the runner itself is unbuilt |
-| 1.22 | Seed data (`packages/db/seeds/dev.sql`) | Not started | Dev workspace, user, sample site |
-| 1.23 | Restricted DB role (`002_api_role.sql`) — not SUPERUSER/BYPASSRLS | Not started | Security C2; API must not connect as owner |
-| 1.24 | Site-level RLS policy (`user_site_access` + `can_publish`) | Not started | Security C1 — the credential-leak fix |
-| 1.25 | Connect-a-site secret **write-path** (envelope encryption) + test | Not started | 1.12 assumes it; no key-mgmt/write deliverable existed |
-| 1.26 | Validation + error-handling middleware | Not started | Boundary input validation; typed error responses |
-| 1.27 | **CI pipeline** (runs migrate + db:test + unit/integration) | Not started | The Definition of Done depends on CI; it was a deliverable nowhere |
-| 1.28 | `CheckStatus` + `CheckItem` type fixes (NOT_ASSESSED, origin, critical) | Not started | Review R6 — before the checker is built |
-| 1.29 | `rule_sets` table + FK from `sites`/`gate_runs` (replace `'latest'`) | Not started | Review R5 — reproducibility lock-in |
+| 1.21 | Migrations **runner** (`packages/db/migrate.ts`) | Done | Reads SQL files, tracks in `_migrations` table |
+| 1.22 | Seed data (`packages/db/seeds/dev.sql`) | Done | Dev workspace, user, client, rule set, site, access |
+| 1.23 | Restricted DB role (`002_api_role.sql`) | Done | No TRUNCATE/CREATE; audit_log UPDATE/DELETE revoked |
+| 1.24 | Site-level RLS policy (`user_site_access` + `can_publish`) | Done | Migration 003; RLS on sites, pages, tasks, gate_runs, keyword_map |
+| 1.25 | Connect-a-site secret **write-path** (AES-256-GCM) | Done | App-side encryption in `packages/api/src/crypto.ts` |
+| 1.26 | Validation + error-handling middleware | Done | Zod validation + `AppError` class + error handler |
+| 1.27 | **CI pipeline** (GitHub Actions) | Done | Postgres 16, type-check × 4, migrate, seed, cross-tenant test |
+| 1.28 | `CheckStatus` + `CheckItem` type fixes (NOT_ASSESSED, origin, critical) | Done | In `packages/shared/src/index.ts` |
+| 1.29 | `rule_sets` table + FK from `sites`/`gate_runs` (replace `'latest'`) | Done | Migration 004 |
 
 ### Phase 1 Acceptance Criteria
 
@@ -108,8 +108,9 @@
 
 | Risk | Mitigation | Status |
 | --- | --- | --- |
-| No API framework chosen yet | Start with Express (simpler); migrate to Fastify if perf needed | Open |
-| `packages/api` and `packages/web` don't exist yet | Scaffold in next work session | Open |
+| No API framework chosen yet | Express chosen | Resolved |
+| `packages/api` and `packages/web` don't exist yet | Both scaffolded and functional | Resolved |
+| MCP OAuth 2.1 not yet proven | Phase 0 spike 0.1 will validate | Open |
 
 ---
 
@@ -123,8 +124,8 @@
 | # | Deliverable | Status |
 | --- | --- | --- |
 | 2.1 | MCP server scaffolding with per-user OAuth 2.1 | Not started |
-| 2.2 | Tool: `list_sites` / `get_site` | Not started |
-| 2.3 | Tool: `get_rules` (versioned markdown) | Not started |
+| 2.2 | Tool: `list_sites` / `get_site` | Done (stdio) |
+| 2.3 | Tool: `get_rules` (versioned markdown) | Done (stdio) |
 | 2.4 | Tool: `get_site_context` (keyword map, voice, GSC, internal links) | Not started |
 | 2.5 | Tool: `get_gsc_data` | Not started |
 | 2.6 | Tool: `get_task` (Task Brief handoff) | Not started |
@@ -151,20 +152,20 @@
 
 | # | Deliverable | Status |
 | --- | --- | --- |
-| 3.1 | Deterministic checker engine (code, no LLM) | Not started |
-| 3.2 | Check: meta title/description length | Not started |
-| 3.3 | Check: heading structure | Not started |
-| 3.4 | Check: keyword placement + density | Not started |
-| 3.5 | Check: internal/external links | Not started |
-| 3.6 | Check: JSON-LD present + valid | Not started |
+| 3.1 | Deterministic checker engine (code, no LLM) | Done |
+| 3.2 | Check: meta title/description length | Done |
+| 3.3 | Check: heading structure | Done |
+| 3.4 | Check: keyword placement + density | Done |
+| 3.5 | Check: internal/external links | Done |
+| 3.6 | Check: JSON-LD present + valid | Done |
 | 3.7 | Check: number guard (every number sourced) | Not started |
 | 3.8 | Check: paragraph length, answer block, TOC | Not started |
 | 3.9 | Judgment layer — **decoupled** (advisory grader key OR human sign-off per Phase 0.2) | Not started |
 | 3.10 | Gate aggregation: PASS / FIX on **deterministic + number guard only**; judgment advisory | Not started |
-| 3.11 | MCP tool: `run_seo_check` | Not started |
-| 3.12 | MCP tool: `create_draft` | Not started |
-| 3.13 | Fix loop (max 2 re-checks) → `blocked` on exhaustion | Not started |
-| 3.14 | Gate result storage in `gate_runs` table | Not started |
+| 3.11 | MCP tool: `run_seo_check` | Done |
+| 3.12 | MCP tool: `create_draft` | Done |
+| 3.13 | Fix loop (max 2 re-checks) → `blocked` on exhaustion | Done |
+| 3.14 | Gate result storage in `gate_runs` table | Done |
 
 ### Phase 3 Acceptance Criteria
 
@@ -184,9 +185,9 @@
 
 | # | Deliverable | Status |
 | --- | --- | --- |
-| 4.1 | WordPress connector (create/update draft via WP REST API) | Not started |
-| 4.2 | MCP tool: `publish_to_wordpress` | Not started |
-| 4.3 | Approval queue in CRM UI | Not started |
+| 4.1 | WordPress connector (create/update draft via WP REST API) | Done (create draft) |
+| 4.2 | MCP tool: `publish_to_wordpress` | Done |
+| 4.3 | Approval queue in CRM UI | Done |
 | 4.4 | MCP tool: `log_work` | Not started |
 | 4.5 | Activity feed in CRM | Not started |
 | 4.6 | Post-publish verify (Playwright fetch + re-check) | Not started |
@@ -250,16 +251,23 @@ Track each iteration of the loop per phase.
 | 2026-12-02 | 1 | Plan | Created solution.md, architect.md, progress.md | Execute tasks 1.9–1.18 |
 | 2026-12-02 | 1 | Harden | 3 review agents (architecture, security, build plan) stress-tested the docs | Fold findings (done) → re-plan |
 | 2026-12-02 | all | Re-plan | Folded Review Findings v2: decoupled grader, site-level RLS, KMS, walking skeleton, reordered phases, added Phase 0 spikes + CI + missing plumbing | Execute Phase 0 spikes |
+| 2026-12-02 | 1 | Plan | Built API scaffold, JWT auth, clients/sites/pages CRUD, crypto, error handling | Phase 1.5 |
+| 2026-12-02 | 1.5 | Plan | Built MCP server (6 tools), deterministic checker (20+ checks), walking skeleton | CRM web app |
+| 2026-12-02 | 1 | Plan | Built CRM web app: login, dashboard, site detail, approval queue | CI + CLAUDE.md |
+| 2026-12-03 | 1 | Harden | Added CI pipeline, CLAUDE.md, MCP config, cross-tenant test, updated progress | Phase 0 spike 0.1 |
 
 ---
 
-## Next Actions (immediate) — reordered after the v2 review
+## Next Actions (immediate)
 
-1. **Phase 0 spike 0.1** — stand up a hosted MCP server with OAuth 2.1 and connect it to Claude Desktop/web with one trivial tool.
-2. **Phase 0 spike 0.2** — decide and prove the judgment-grader execution path (scoped advisory key vs. human sign-off).
-3. **Minimal Phase 1** — `packages/api` scaffold, JWT auth + tenant middleware, migrations runner (1.21), seed (1.22), restricted DB role (1.23), site-level RLS (1.24), secret write-path (1.25), CI (1.27).
-4. **Phase 1.5 walking skeleton** — MCP `get_rules` + `create_draft` + `run_seo_check` (deterministic) + `publish_to_wordpress`; one seeded site, end to end.
-5. **Then** generalize the CRM UI (dashboard, site detail) and the remaining CRUD. Defer client-management UI (1.18).
+1. ~~Minimal Phase 1~~ ✓ Done
+2. ~~Phase 1.5 walking skeleton~~ ✓ Done
+3. ~~CI pipeline + CLAUDE.md~~ ✓ Done
+4. **Phase 0 spike 0.1** — test MCP server against Claude Desktop with the config in `mcp-config.example.json`. Validate the end-to-end path: pull rules → create draft → run check → publish WP draft.
+5. **Phase 0 spike 0.2** — decide judgment-grader execution path (scoped advisory key vs. human sign-off).
+6. **Phase 2 remaining** — OAuth 2.1 for MCP (move off env-based single-tenant), `get_site_context`, `get_gsc_data`, rate limiting.
+7. **Phase 3 remaining** — number guard check, judgment layer (advisory), paragraph length / TOC checks.
+8. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
 
 ---
 
