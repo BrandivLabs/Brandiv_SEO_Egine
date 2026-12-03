@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { withTenant, type TenantContext } from "../db.js";
 import { runDeterministicChecks, aggregate } from "../checker/deterministic.js";
+import { runJudgmentChecks } from "../checker/judgment.js";
 import type { CheckItem, SeoCheckResult } from "@brandiv/shared";
 
 export const runSeoCheckSchema = {
@@ -29,13 +30,22 @@ export async function runSeoCheck(
     if (!page.body) return { error: "page has no body content" };
 
     // Run deterministic checks
-    const items: CheckItem[] = runDeterministicChecks({
+    const deterministicItems: CheckItem[] = runDeterministicChecks({
       title: page.title ?? "",
       slug: page.slug ?? "",
       body: page.body,
       keyword: args.keyword,
     });
 
+    // Run judgment checks (advisory — won't change gate outcome)
+    const judgmentItems: CheckItem[] = await runJudgmentChecks({
+      title: page.title ?? "",
+      body: page.body,
+      keyword: args.keyword,
+      ruleSetVersion: page.rule_set_version ?? "unknown",
+    });
+
+    const items: CheckItem[] = [...deterministicItems, ...judgmentItems];
     const { outcome, score } = aggregate(items);
 
     const result: SeoCheckResult = {

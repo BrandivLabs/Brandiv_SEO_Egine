@@ -74,6 +74,42 @@ function keywordDensityPer1000(plaintext: string, keyword: string): number {
   return (matches / words.length) * 1000;
 }
 
+function extractParagraphs(body: string): string[] {
+  // Split on block-level boundaries: headings, blank lines, block tags
+  const blocks = body
+    .replace(/<\/?(?:h[1-6]|table|ul|ol|li|tr|td|th|thead|tbody|blockquote|pre|code|script|style|div|section|article|header|footer|nav|aside|figure|figcaption|details|summary)[^>]*>/gi, "\n\n")
+    .split(/\n\s*\n/)
+    .map((b) => stripHtml(b).trim())
+    .filter((b) => b.length > 0 && countWords(b) > 3);
+  return blocks;
+}
+
+function extractNumbers(text: string): string[] {
+  // Match standalone numbers, percentages, currency amounts, dates with numbers
+  const re = /(?:\$|€|£)?\d[\d,]*(?:\.\d+)?%?/g;
+  const matches = text.match(re) ?? [];
+  // Filter out very small numbers that are unlikely to need sourcing (1, 2, 3)
+  return matches.filter((m) => {
+    const n = parseFloat(m.replace(/[$€£,%]/g, ""));
+    return !isNaN(n) && n > 10;
+  });
+}
+
+function hasSourceNearNumber(body: string, num: string): boolean {
+  // Check if a source/citation/link appears near the number
+  const idx = body.indexOf(num);
+  if (idx === -1) return false;
+  const context = body.slice(Math.max(0, idx - 300), Math.min(body.length, idx + 300));
+  return /<a\s/i.test(context) ||
+    /\bsource[sd]?\b/i.test(context) ||
+    /\baccording to\b/i.test(context) ||
+    /\bcited?\b/i.test(context) ||
+    /\breport(?:ed|s)?\b/i.test(context) ||
+    /\bstudy\b/i.test(context) ||
+    /\bsurvey\b/i.test(context) ||
+    /\bdata\s+from\b/i.test(context);
+}
+
 export function runDeterministicChecks(input: ArticleInput): Item[] {
   const items: Item[] = [];
   const src = "on-page-deterministic";
@@ -222,6 +258,66 @@ export function runDeterministicChecks(input: ArticleInput): Item[] {
   if (!hasUl) items.push(item("Formats", "≥1 bullet list", "FIX", "missing", src, false));
   else items.push(item("Formats", "≥1 bullet list", "PASS", "present", src, false));
 
+  // --- Paragraph length (no paragraph >120 words) ---
+  const paragraphs = extractParagraphs(input.body);
+  const longParas = paragraphs.filter((p) => countWords(p) > 120);
+  if (longParas.length > 0) {
+    items.push(item("Readability", "No paragraph >120 words", "FIX",
+      `${longParas.length} paragraph(s) over 120 words (longest: ${Math.max(...longParas.map(countWords))} words)`, src, false));
+  } else {
+    items.push(item("Readability", "No paragraph >120 words", "PASS",
+      `all ${paragraphs.length} paragraphs within limit`, src, false));
+  }
+
+  // --- Answer block (25-70 word paragraph under first H2) ---
+  if (h2s.length > 0) {
+    const firstH2 = h2s[0];
+    const h2Idx = input.body.toLowerCase().indexOf(firstH2.text.toLowerCase());
+    if (h2Idx >= 0) {
+      const afterH2 = input.body.slice(h2Idx + firstH2.text.length);
+      const afterParas = extractParagraphs(afterH2);
+      const firstPara = afterParas[0];
+      if (firstPara) {
+        const wc = countWords(firstPara);
+        if (wc >= 25 && wc <= 70) {
+          items.push(item("AI Answers", "Answer block 25-70 words under first H2", "PASS", `${wc} words`, src, false));
+        } else {
+          items.push(item("AI Answers", "Answer block 25-70 words under first H2", "FIX", `${wc} words (need 25-70)`, src, false));
+        }
+      } else {
+        items.push(item("AI Answers", "Answer block 25-70 words under first H2", "FIX", "no paragraph found after first H2", src, false));
+      }
+    } else {
+      items.push(item("AI Answers", "Answer block 25-70 words under first H2", "NOT_ASSESSED", "could not locate H2 in body", src, false));
+    }
+  }
+
+  // --- Table of contents ---
+  const hasToc = /table.of.contents|toc/i.test(input.body) ||
+    /<nav[^>]*class="[^"]*toc/i.test(input.body) ||
+    /id="toc"/i.test(input.body) ||
+    (/<a[^>]*href="#[^"]*"[^>]*>/gi.exec(input.body)?.length ?? 0) >= 3;
+  if (!hasToc && wordCount > 1500) {
+    items.push(item("Structure", "Table of contents present (>1500 words)", "FIX", "missing for long article", src, false));
+  } else if (wordCount > 1500) {
+    items.push(item("Structure", "Table of contents present (>1500 words)", "PASS", "found", src, false));
+  }
+
+  // --- Number guard (critical) — every significant number must be sourced ---
+  const numbers = extractNumbers(plainBody);
+  if (numbers.length > 0) {
+    const unsourced = numbers.filter((n) => !hasSourceNearNumber(input.body, n));
+    if (unsourced.length > 0) {
+      items.push(item("Sources", "Every number sourced (number guard)", "FIX",
+        `${unsourced.length} unsourced number(s): ${unsourced.slice(0, 5).join(", ")}`, src, true));
+    } else {
+      items.push(item("Sources", "Every number sourced (number guard)", "PASS",
+        `all ${numbers.length} numbers appear sourced`, src, true));
+    }
+  } else {
+    items.push(item("Sources", "Every number sourced (number guard)", "PASS", "no significant numbers found", src, true));
+  }
+
   // --- JSON-LD schema (critical) ---
   const hasJsonLd = /application\/ld\+json/i.test(input.body);
   if (!hasJsonLd) {
@@ -233,7 +329,17 @@ export function runDeterministicChecks(input: ArticleInput): Item[] {
   return items;
 }
 
-export function aggregate(items: CheckItem[]): { outcome: CheckStatus; score: number } {
+/**
+ * Aggregate gate outcome from deterministic items ONLY.
+ * Judgment items are advisory and never change the gate decision.
+ */
+export function aggregate(allItems: CheckItem[]): { outcome: CheckStatus; score: number } {
+  // Only deterministic items determine the gate outcome
+  const gateItems = allItems.filter((i) => i.origin === "deterministic");
+
+  // If no deterministic items (shouldn't happen), fall back to all
+  const items = gateItems.length > 0 ? gateItems : allItems;
+
   const hasCriticalFix = items.some((i) => i.critical && i.status === "FIX");
   if (hasCriticalFix) return { outcome: "FIX", score: 0 };
 

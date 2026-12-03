@@ -9,11 +9,11 @@
 
 | Phase | Name | RALPH Stage | Status |
 | --- | --- | --- | --- |
-| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **0.1 Done** (OAuth proven end-to-end); 0.2 open |
+| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **Done** (both spikes completed) |
 | 1 | CRM core + sites (minimal auth + 1 site) | Harden | **Done** |
 | 1.5 | **Walking skeleton (end-to-end slice)** | Harden | **Done** |
 | 2 | MCP server + rules (full) | Harden | **Done** (all tools, OAuth, rate limiting, contract tests) |
-| 3 | The checker | Plan | **Partially done** (deterministic done; judgment pending) |
+| 3 | The checker | Harden | **Done** (deterministic + judgment advisory + number guard) |
 | 4 | WordPress publish + logs | Plan | **Partially done** (tool done; approval UI done) |
 | 5 | Stats & reports | — | Not started |
 | 6 | More connectors & automation | — | Not started |
@@ -32,7 +32,7 @@
 | # | Spike | Status | Success = |
 | --- | --- | --- | --- |
 | 0.1 | Hosted MCP server with OAuth 2.1 custom connector, connected to Claude Desktop/web, one trivial tool returning data | **Done** | OAuth PKCE flow proven: register → authorize → login → token → MCP tool call → 401 enforcement |
-| 0.2 | Judgment-grader execution path decision | Not started | A written decision: scoped grader API key (advisory) vs. human sign-off — with the invocation mechanism proven in a throwaway |
+| 0.2 | Judgment-grader execution path decision | **Done** | Decision: advisory LLM grader with scoped API key (see `docs/spike-0.2-judgment-grader.md`) |
 
 ---
 
@@ -158,10 +158,10 @@
 | 3.4 | Check: keyword placement + density | Done |
 | 3.5 | Check: internal/external links | Done |
 | 3.6 | Check: JSON-LD present + valid | Done |
-| 3.7 | Check: number guard (every number sourced) | Not started |
-| 3.8 | Check: paragraph length, answer block, TOC | Not started |
-| 3.9 | Judgment layer — **decoupled** (advisory grader key OR human sign-off per Phase 0.2) | Not started |
-| 3.10 | Gate aggregation: PASS / FIX on **deterministic + number guard only**; judgment advisory | Not started |
+| 3.7 | Check: number guard (every number sourced) | **Done** (critical, heuristic source detection) |
+| 3.8 | Check: paragraph length, answer block, TOC | **Done** (120-word limit, 25-70 word answer block, TOC for >1500 words) |
+| 3.9 | Judgment layer — advisory LLM grader (scoped API key, Claude Haiku) | **Done** (graceful NOT_ASSESSED if no key) |
+| 3.10 | Gate aggregation: PASS / FIX on **deterministic only**; judgment advisory | **Done** (judgment items never change gate outcome) |
 | 3.11 | MCP tool: `run_seo_check` | Done |
 | 3.12 | MCP tool: `create_draft` | Done |
 | 3.13 | Fix loop (max 2 re-checks) → `blocked` on exhaustion | Done |
@@ -257,6 +257,8 @@ Track each iteration of the loop per phase.
 | 2026-12-03 | 1 | Harden | Added CI pipeline, CLAUDE.md, MCP config, cross-tenant test, updated progress | Phase 0 spike 0.1 |
 | 2026-12-03 | 0.1 | Harden | OAuth 2.1 PKCE flow proven end-to-end (register → authorize → login → token → tool call → 401) | Phase 2 |
 | 2026-12-03 | 2 | Harden | Built get_site_context, get_gsc_data, get_task tools; added rate limiting (60/min); 10 contract tests all pass | Phase 3 remaining |
+| 2026-12-03 | 0.2 | Done | Decision: advisory LLM grader with scoped API key (see spike-0.2-judgment-grader.md) | Implement judgment layer |
+| 2026-12-03 | 3 | Harden | Added number guard, paragraph length, answer block, TOC checks; built judgment layer (advisory Haiku); gate aggregation deterministic-only | Phase 4 remaining |
 
 ---
 
@@ -267,8 +269,8 @@ Track each iteration of the loop per phase.
 3. ~~CI pipeline + CLAUDE.md~~ ✓ Done
 4. ~~Phase 0 spike 0.1~~ ✓ Done (OAuth 2.1 proven end-to-end)
 5. ~~Phase 2~~ ✓ Done (all tools, OAuth, rate limiting, contract tests)
-6. **Phase 3 remaining** — number guard check (3.7), paragraph length / TOC checks (3.8), judgment layer advisory (3.9), gate aggregation (3.10).
-7. **Phase 0 spike 0.2** — decide judgment-grader execution path (scoped advisory key vs. human sign-off).
+6. ~~Phase 3~~ ✓ Done (number guard, paragraph/TOC, judgment layer, gate aggregation)
+7. ~~Phase 0 spike 0.2~~ ✓ Done (advisory LLM grader with scoped API key)
 8. **Phase 4 remaining** — `log_work` tool (4.4), activity feed (4.5), post-publish verify (4.6), audit log hash chain (4.7), approvals table (4.8).
 9. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
 
