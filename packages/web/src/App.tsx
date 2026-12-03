@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import SiteDetail from "./pages/SiteDetail";
 import Approvals from "./pages/Approvals";
+import Activity from "./pages/Activity";
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/sites/:id" element={<SiteDetail />} />
             <Route path="/approvals" element={<Approvals />} />
+            <Route path="/activity" element={<Activity />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

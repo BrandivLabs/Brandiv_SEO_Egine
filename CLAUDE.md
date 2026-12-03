@@ -71,6 +71,8 @@ npm run mcp:dev             # MCP server on stdio
 | `create_draft` | write (CRM) | Save an article draft |
 | `run_seo_check` | check | Deterministic quality gate → PASS/FIX/CONDITIONAL |
 | `publish_to_wordpress` | write (external) | Create a WP **draft** (requires prior PASS + can_publish) |
+| `log_work` | write (audit) | Log a work activity with hash-chained audit trail |
+| `verify_publish` | check | Post-publish verify: re-check live page, roll back if failed |
 
 ## Testing
 

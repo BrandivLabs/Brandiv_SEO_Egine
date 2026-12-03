@@ -14,7 +14,7 @@
 | 1.5 | **Walking skeleton (end-to-end slice)** | Harden | **Done** |
 | 2 | MCP server + rules (full) | Harden | **Done** (all tools, OAuth, rate limiting, contract tests) |
 | 3 | The checker | Harden | **Done** (deterministic + judgment advisory + number guard) |
-| 4 | WordPress publish + logs | Plan | **Partially done** (tool done; approval UI done) |
+| 4 | WordPress publish + logs | Harden | **Done** (all deliverables complete) |
 | 5 | Stats & reports | — | Not started |
 | 6 | More connectors & automation | — | Not started |
 
@@ -188,11 +188,11 @@
 | 4.1 | WordPress connector (create/update draft via WP REST API) | Done (create draft) |
 | 4.2 | MCP tool: `publish_to_wordpress` | Done |
 | 4.3 | Approval queue in CRM UI | Done |
-| 4.4 | MCP tool: `log_work` | Not started |
-| 4.5 | Activity feed in CRM | Not started |
-| 4.6 | Post-publish verify (Playwright fetch + re-check) | Not started |
-| 4.7 | Audit log entries for all state changes (hash-chained) | Not started |
-| 4.8 | `approvals` + `provider_calls` tables | Not started |
+| 4.4 | MCP tool: `log_work` | **Done** (hash-chained audit entries) |
+| 4.5 | Activity feed in CRM | **Done** (API endpoint + React page + chain verification) |
+| 4.6 | Post-publish verify (fetch + re-check) | **Done** (fetches live URL, re-runs checker, rolls back on FIX) |
+| 4.7 | Audit log entries for all state changes (hash-chained) | **Done** (SHA-256 prev_hash/row_hash chain) |
+| 4.8 | `approvals` + `provider_calls` tables | **Done** (migration 005) |
 
 ### Phase 4 Acceptance Criteria
 
@@ -259,6 +259,7 @@ Track each iteration of the loop per phase.
 | 2026-12-03 | 2 | Harden | Built get_site_context, get_gsc_data, get_task tools; added rate limiting (60/min); 10 contract tests all pass | Phase 3 remaining |
 | 2026-12-03 | 0.2 | Done | Decision: advisory LLM grader with scoped API key (see spike-0.2-judgment-grader.md) | Implement judgment layer |
 | 2026-12-03 | 3 | Harden | Added number guard, paragraph length, answer block, TOC checks; built judgment layer (advisory Haiku); gate aggregation deterministic-only | Phase 4 remaining |
+| 2026-12-03 | 4 | Harden | Built log_work + verify_publish tools; activity feed API + CRM page; hash-chained audit log; approvals + provider_calls tables (migration 005) | Phase 5 |
 
 ---
 
@@ -271,8 +272,10 @@ Track each iteration of the loop per phase.
 5. ~~Phase 2~~ ✓ Done (all tools, OAuth, rate limiting, contract tests)
 6. ~~Phase 3~~ ✓ Done (number guard, paragraph/TOC, judgment layer, gate aggregation)
 7. ~~Phase 0 spike 0.2~~ ✓ Done (advisory LLM grader with scoped API key)
-8. **Phase 4 remaining** — `log_work` tool (4.4), activity feed (4.5), post-publish verify (4.6), audit log hash chain (4.7), approvals table (4.8).
-9. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
+8. ~~Phase 4~~ ✓ Done (log_work, activity feed, post-publish verify, hash chain, approvals + provider_calls)
+9. **Phase 5** — GSC/GA4 nightly ingest, site dashboard, client reports, decay detection, outcome loop.
+10. **Phase 6** — More connectors, scheduled sweeps, policy watch, update pause, citation monitoring.
+11. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
 
 ---
 

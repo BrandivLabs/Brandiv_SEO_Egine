@@ -6,6 +6,7 @@ import { authRouter } from "./modules/auth/routes.js";
 import { clientsRouter } from "./modules/clients/routes.js";
 import { sitesRouter } from "./modules/sites/routes.js";
 import { pagesRouter } from "./modules/pages/routes.js";
+import { activityRouter } from "./modules/activity/routes.js";
 
 const app = express();
 app.use(express.json());
@@ -23,6 +24,7 @@ app.use("/auth", authRouter);
 app.use("/clients", clientsRouter);
 app.use("/sites", sitesRouter);
 app.use("/pages", pagesRouter);
+app.use("/activity", activityRouter);
 
 app.use(errorHandler);
 

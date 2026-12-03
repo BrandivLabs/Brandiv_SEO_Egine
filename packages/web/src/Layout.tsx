@@ -17,6 +17,7 @@ export default function Layout() {
         <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
           <SidebarLink to="/">Sites</SidebarLink>
           <SidebarLink to="/approvals">Approvals</SidebarLink>
+          <SidebarLink to="/activity">Activity</SidebarLink>
         </div>
 
         <button onClick={logout} style={logoutStyle}>Sign out</button>

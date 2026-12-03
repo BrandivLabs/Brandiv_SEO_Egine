@@ -21,6 +21,8 @@ import { getTask, getTaskSchema } from "./tools/get-task.js";
 import { createDraft, createDraftSchema } from "./tools/create-draft.js";
 import { runSeoCheck, runSeoCheckSchema } from "./tools/run-seo-check.js";
 import { publishToWordpress, publishToWordpressSchema } from "./tools/publish-to-wordpress.js";
+import { logWork, logWorkSchema } from "./tools/log-work.js";
+import { verifyPublish, verifyPublishSchema } from "./tools/verify-publish.js";
 
 const PORT = parseInt(process.env.MCP_PORT ?? "3002", 10);
 const BASE_URL = process.env.MCP_BASE_URL ?? `http://localhost:${PORT}`;
@@ -134,6 +136,31 @@ function createMcpServer(ctx: TenantContext): McpServer {
     },
     async (args) => {
       const result = await publishToWordpress(ctx, args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "log_work",
+    "Log a work activity to the audit trail. Use after completing any significant action.",
+    {
+      action: logWorkSchema.action,
+      object: logWorkSchema.object,
+      ruleVersion: logWorkSchema.ruleVersion,
+      detail: logWorkSchema.detail,
+    },
+    async (args) => {
+      const result = await logWork(ctx, args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "verify_publish",
+    "Post-publish verification: fetches the live page, re-runs SEO checks, rolls back to drafted if failed.",
+    { pageId: verifyPublishSchema.pageId },
+    async (args) => {
+      const result = await verifyPublish(ctx, args);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );

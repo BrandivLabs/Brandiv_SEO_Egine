@@ -10,6 +10,8 @@ import { getTask, getTaskSchema } from "./tools/get-task.js";
 import { createDraft, createDraftSchema } from "./tools/create-draft.js";
 import { runSeoCheck, runSeoCheckSchema } from "./tools/run-seo-check.js";
 import { publishToWordpress, publishToWordpressSchema } from "./tools/publish-to-wordpress.js";
+import { logWork, logWorkSchema } from "./tools/log-work.js";
+import { verifyPublish, verifyPublishSchema } from "./tools/verify-publish.js";
 
 // Walking skeleton: single-tenant context from env.
 // Phase 2 replaces this with per-user OAuth 2.1.
@@ -134,6 +136,33 @@ server.tool(
   },
   async (args) => {
     const result = await publishToWordpress(ctx, args);
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  }
+);
+
+// --- log_work ---
+server.tool(
+  "log_work",
+  "Log a work activity to the audit trail. Use after completing any significant action.",
+  {
+    action: logWorkSchema.action,
+    object: logWorkSchema.object,
+    ruleVersion: logWorkSchema.ruleVersion,
+    detail: logWorkSchema.detail,
+  },
+  async (args) => {
+    const result = await logWork(ctx, args);
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  }
+);
+
+// --- verify_publish ---
+server.tool(
+  "verify_publish",
+  "Post-publish verification: fetches the live page, re-runs SEO checks, rolls back to drafted if failed.",
+  { pageId: verifyPublishSchema.pageId },
+  async (args) => {
+    const result = await verifyPublish(ctx, args);
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   }
 );
