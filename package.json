@@ -17,6 +17,7 @@
     "db:test": "npm run test -w @brandiv/db",
     "api:dev": "npm run dev -w @brandiv/api",
     "mcp:dev": "npm run dev -w @brandiv/mcp",
+    "mcp:http": "npm run dev:http -w @brandiv/mcp",
     "web:dev": "npm run dev -w @brandiv/web",
     "build": "npm run build --workspaces --if-present"
   },
