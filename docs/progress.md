@@ -9,10 +9,10 @@
 
 | Phase | Name | RALPH Stage | Status |
 | --- | --- | --- | --- |
-| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **Ready to test** (MCP config created) |
+| 0 | **Spikes (week 1): MCP OAuth + grader path** | — | **0.1 Done** (OAuth proven end-to-end); 0.2 open |
 | 1 | CRM core + sites (minimal auth + 1 site) | Harden | **Done** |
 | 1.5 | **Walking skeleton (end-to-end slice)** | Harden | **Done** |
-| 2 | MCP server + rules (full) | Plan | **Partially done** (stdio works; OAuth 2.1 pending) |
+| 2 | MCP server + rules (full) | Harden | **Done** (all tools, OAuth, rate limiting, contract tests) |
 | 3 | The checker | Plan | **Partially done** (deterministic done; judgment pending) |
 | 4 | WordPress publish + logs | Plan | **Partially done** (tool done; approval UI done) |
 | 5 | Stats & reports | — | Not started |
@@ -31,7 +31,7 @@
 
 | # | Spike | Status | Success = |
 | --- | --- | --- | --- |
-| 0.1 | Hosted MCP server with OAuth 2.1 custom connector, connected to Claude Desktop/web, one trivial tool returning data | Not started | Claude calls the tool and gets a response through the real OAuth handshake |
+| 0.1 | Hosted MCP server with OAuth 2.1 custom connector, connected to Claude Desktop/web, one trivial tool returning data | **Done** | OAuth PKCE flow proven: register → authorize → login → token → MCP tool call → 401 enforcement |
 | 0.2 | Judgment-grader execution path decision | Not started | A written decision: scoped grader API key (advisory) vs. human sign-off — with the invocation mechanism proven in a throwaway |
 
 ---
@@ -123,14 +123,14 @@
 
 | # | Deliverable | Status |
 | --- | --- | --- |
-| 2.1 | MCP server scaffolding with per-user OAuth 2.1 | Not started |
-| 2.2 | Tool: `list_sites` / `get_site` | Done (stdio) |
-| 2.3 | Tool: `get_rules` (versioned markdown) | Done (stdio) |
-| 2.4 | Tool: `get_site_context` (keyword map, voice, GSC, internal links) | Not started |
-| 2.5 | Tool: `get_gsc_data` | Not started |
-| 2.6 | Tool: `get_task` (Task Brief handoff) | Not started |
-| 2.7 | Rate limiting per user | Not started |
-| 2.8 | MCP tool contract tests | Not started |
+| 2.1 | MCP server scaffolding with per-user OAuth 2.1 | **Done** |
+| 2.2 | Tool: `list_sites` / `get_site` | **Done** (stdio + HTTP) |
+| 2.3 | Tool: `get_rules` (versioned markdown) | **Done** (stdio + HTTP) |
+| 2.4 | Tool: `get_site_context` (keyword map, voice, GSC, internal links) | **Done** |
+| 2.5 | Tool: `get_gsc_data` | **Done** (stub — live GSC ingest in Phase 5) |
+| 2.6 | Tool: `get_task` (Task Brief handoff) | **Done** |
+| 2.7 | Rate limiting per user (60 req/min token bucket) | **Done** |
+| 2.8 | MCP tool contract tests (10 tests, real Postgres) | **Done** |
 | 2.9 | DataForSEO integration (optional) | Not started |
 
 ### Phase 2 Acceptance Criteria
@@ -255,6 +255,8 @@ Track each iteration of the loop per phase.
 | 2026-12-02 | 1.5 | Plan | Built MCP server (6 tools), deterministic checker (20+ checks), walking skeleton | CRM web app |
 | 2026-12-02 | 1 | Plan | Built CRM web app: login, dashboard, site detail, approval queue | CI + CLAUDE.md |
 | 2026-12-03 | 1 | Harden | Added CI pipeline, CLAUDE.md, MCP config, cross-tenant test, updated progress | Phase 0 spike 0.1 |
+| 2026-12-03 | 0.1 | Harden | OAuth 2.1 PKCE flow proven end-to-end (register → authorize → login → token → tool call → 401) | Phase 2 |
+| 2026-12-03 | 2 | Harden | Built get_site_context, get_gsc_data, get_task tools; added rate limiting (60/min); 10 contract tests all pass | Phase 3 remaining |
 
 ---
 
@@ -263,11 +265,12 @@ Track each iteration of the loop per phase.
 1. ~~Minimal Phase 1~~ ✓ Done
 2. ~~Phase 1.5 walking skeleton~~ ✓ Done
 3. ~~CI pipeline + CLAUDE.md~~ ✓ Done
-4. **Phase 0 spike 0.1** — test MCP server against Claude Desktop with the config in `mcp-config.example.json`. Validate the end-to-end path: pull rules → create draft → run check → publish WP draft.
-5. **Phase 0 spike 0.2** — decide judgment-grader execution path (scoped advisory key vs. human sign-off).
-6. **Phase 2 remaining** — OAuth 2.1 for MCP (move off env-based single-tenant), `get_site_context`, `get_gsc_data`, rate limiting.
-7. **Phase 3 remaining** — number guard check, judgment layer (advisory), paragraph length / TOC checks.
-8. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
+4. ~~Phase 0 spike 0.1~~ ✓ Done (OAuth 2.1 proven end-to-end)
+5. ~~Phase 2~~ ✓ Done (all tools, OAuth, rate limiting, contract tests)
+6. **Phase 3 remaining** — number guard check (3.7), paragraph length / TOC checks (3.8), judgment layer advisory (3.9), gate aggregation (3.10).
+7. **Phase 0 spike 0.2** — decide judgment-grader execution path (scoped advisory key vs. human sign-off).
+8. **Phase 4 remaining** — `log_work` tool (4.4), activity feed (4.5), post-publish verify (4.6), audit log hash chain (4.7), approvals table (4.8).
+9. **Phase 1 gap** — client management UI (1.18), full user site access management (1.13).
 
 ---
 

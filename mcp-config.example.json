@@ -3,7 +3,7 @@
     "brandiv-seo-engine": {
       "command": "node",
       "args": [
-        "packages/mcp/dist/index.js"
+        "packages/mcp/dist/src/index.js"
       ],
       "cwd": "d:\\abdullah\\Brandiv-SEO-Engine\\Brandiv_SEO_Egine",
       "env": {

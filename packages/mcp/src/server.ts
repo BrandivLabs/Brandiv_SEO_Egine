@@ -12,8 +12,12 @@ import type { TenantContext } from "./db.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import type { RequestHandler } from "express";
 import { oauthProvider, handleAuthCallback } from "./auth/provider.js";
+import { checkRateLimit } from "./rate-limit.js";
 import { listSites, getSite } from "./tools/list-sites.js";
 import { getRules } from "./tools/get-rules.js";
+import { getSiteContext, getSiteContextSchema } from "./tools/get-site-context.js";
+import { getGscData, getGscDataSchema } from "./tools/get-gsc-data.js";
+import { getTask, getTaskSchema } from "./tools/get-task.js";
 import { createDraft, createDraftSchema } from "./tools/create-draft.js";
 import { runSeoCheck, runSeoCheckSchema } from "./tools/run-seo-check.js";
 import { publishToWordpress, publishToWordpressSchema } from "./tools/publish-to-wordpress.js";
@@ -54,6 +58,40 @@ function createMcpServer(ctx: TenantContext): McpServer {
     { siteId: z.string().uuid().describe("The site ID to get rules for") },
     async (args) => {
       const result = await getRules(ctx, args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "get_site_context",
+    "Get full context for a site: keyword map, existing pages for internal linking, active tasks, and voice profile.",
+    { siteId: getSiteContextSchema.siteId },
+    async (args) => {
+      const result = await getSiteContext(ctx, args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "get_gsc_data",
+    "Get Google Search Console performance data for a site (keyword rankings, coverage). Note: live GSC ingest is planned for Phase 5; currently returns keyword map data.",
+    {
+      siteId: getGscDataSchema.siteId,
+      keyword: getGscDataSchema.keyword,
+      days: getGscDataSchema.days,
+    },
+    async (args) => {
+      const result = await getGscData(ctx, args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "get_task",
+    "Get a task brief with full context: task details, keyword map entry, existing draft state, and gate run history.",
+    { taskId: getTaskSchema.taskId },
+    async (args) => {
+      const result = await getTask(ctx, args);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
@@ -179,8 +217,23 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
+// --- Rate limit middleware ---
+const rateLimitMiddleware: RequestHandler = (req, res, next) => {
+  const auth = (req as any).auth as AuthInfo | undefined;
+  const userId = (auth?.extra as any)?.userId;
+  if (userId) {
+    const { allowed, retryAfterMs } = checkRateLimit(userId);
+    if (!allowed) {
+      res.setHeader("Retry-After", Math.ceil((retryAfterMs ?? 1000) / 1000).toString());
+      res.status(429).json({ jsonrpc: "2.0", error: { code: -32000, message: "Rate limit exceeded" }, id: null });
+      return;
+    }
+  }
+  next();
+};
+
 // --- Streamable HTTP transport at /mcp ---
-app.all("/mcp", bearerAuth, async (req, res) => {
+app.all("/mcp", bearerAuth, rateLimitMiddleware, async (req, res) => {
   try {
     const sessionId = req.headers["mcp-session-id"] as string | undefined;
     const session = sessionId ? sessions.get(sessionId) : undefined;
@@ -225,7 +278,7 @@ app.all("/mcp", bearerAuth, async (req, res) => {
 });
 
 // --- Deprecated SSE transport at /sse + /messages ---
-app.get("/sse", bearerAuth, async (req, res) => {
+app.get("/sse", bearerAuth, rateLimitMiddleware, async (req, res) => {
   if (sessions.size >= MAX_SESSIONS) {
     res.status(503).send("Too many sessions");
     return;

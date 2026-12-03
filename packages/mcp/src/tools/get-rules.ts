@@ -4,7 +4,7 @@ import { z } from "zod";
 import { withTenant, type TenantContext } from "../db.js";
 
 const RULES_DIR =
-  process.env.RULES_DIR ?? join(import.meta.dirname, "..", "..", "..", "..", "rules");
+  process.env.RULES_DIR ?? join(import.meta.dirname, "..", "..", "..", "..", "..", "rules");
 
 export const getRulesSchema = {
   siteId: z.string().uuid().describe("The site ID to get rules for"),

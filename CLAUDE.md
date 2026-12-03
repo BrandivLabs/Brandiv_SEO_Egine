@@ -65,6 +65,9 @@ npm run mcp:dev             # MCP server on stdio
 | `list_sites` | read | Sites the user can access |
 | `get_site` | read | Detailed site info |
 | `get_rules` | read | Full SEO rule library as markdown |
+| `get_site_context` | read | Keyword map, existing pages, active tasks, voice profile |
+| `get_gsc_data` | read | GSC performance data (stub — live ingest in Phase 5) |
+| `get_task` | read | Task brief with keyword context, draft state, gate history |
 | `create_draft` | write (CRM) | Save an article draft |
 | `run_seo_check` | check | Deterministic quality gate → PASS/FIX/CONDITIONAL |
 | `publish_to_wordpress` | write (external) | Create a WP **draft** (requires prior PASS + can_publish) |
